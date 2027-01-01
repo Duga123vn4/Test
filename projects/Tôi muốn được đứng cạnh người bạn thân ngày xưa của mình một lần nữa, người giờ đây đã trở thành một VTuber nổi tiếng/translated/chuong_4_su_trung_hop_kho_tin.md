@@ -51,11 +51,11 @@ Tôi dịch con trỏ sang ngang một ô. Duo thường. Tôi bật tự độn
 
 ◇
 
-“Chào bạn nhé!”
+“Chào cậu nhé!”
 
 Đồng đội trận đầu là một anh chàng có giọng oang oang.
 
-“Chào bạn.”
+“Chào cậu.”
 
 Nghe giọng mình vọng lại trong tai nghe, tôi thấy mất tự nhiên lạ thường.
 
@@ -81,7 +81,7 @@ Tôi bắn tên trước mặt rồi lập tức lia tâm ngắm sang phải. T�
 
 Cậu ta hét lên.
 
-“Ơ, bạn bắn ghê thật đấy! Mà lúc nãy bảo ‘lùi lại’ là lùi đi đâu vậy?”
+“Ơ, cậu bắn ghê thật đấy! Mà lúc nãy bảo ‘lùi lại’ là lùi đi đâu vậy?”
 
 Cậu ta hỏi, tôi mới nhận ra mình chưa hề nói phải lùi về đâu. Chỉ cần thêm mấy chữ: sau tảng đá phía sau.
 
@@ -109,7 +109,7 @@ Tôi cứng người trên ghế.
 
 Tôi nhẩm cách đọc cái tên ấy một lần. Tetra. Phần “_re” ở cuối có phải viết tắt tên công ty đó không? Nếu là trùng hợp thì cũng khéo quá. Dù vậy, vẫn có thể chỉ là ai đó đặt tên cho giống.
 
-“À, chào bạn nhé.”
+“À, chào cậu nhé.”
 
 Giọng nói vang lên trong tai nghe.
 
@@ -117,7 +117,7 @@ Một giọng tôi biết. Tôi đã nghe giọng ấy trong bản lưu buổi s
 
 Chỉ là lần này nghe gần hơn. Không phải giọng thu sẵn. Ngay lúc này, ở đâu đó, có người đang nói vào mic.
 
-“Mọi người ơi, có đồng đội rồi. Ừm, bạn nibi, đúng không nhỉ?”
+“Mọi người ơi, có đồng đội rồi. Ừm, cậu nibi, đúng không nhỉ?”
 
 *Mọi người.*
 
@@ -147,13 +147,13 @@ Một khi em nhận ra, tôi sẽ không thể né chuyện ngày hôm đó nữ
 
 Trong menu cũng có nút rời trận. Bấm một cái là xong. Nhưng nếu tôi thoát, cô sẽ phải đáp xuống một mình. Tôi không làm thế được.
 
-“…Ơ. Bạn có nghe tôi nói không nhỉ?”
+“…Ơ. cậu có nghe tôi nói không nhỉ?”
 
 Cô ngừng một lát để chờ tôi trả lời.
 
 Tôi mở bản đồ, đặt một ghim gần rìa. Ý tôi là tôi vẫn nghe.
 
-“À, bạn dùng ghim nhỉ. Hiểu rồi. Vậy để tôi nói phần cả hai nhé.”
+“À, cậu dùng ghim nhỉ. Hiểu rồi. Vậy để tôi nói phần cả hai nhé.”
 
 Tôi suýt bật cười thành tiếng.
 
@@ -167,11 +167,11 @@ Ghim của cô hiện trên bản đồ. Đó là khu phố cổ gần trung tâ
 
 Tôi chần chừ một lát rồi chuyển ghim sang một xóm nhỏ ở rìa bản đồ.
 
-“À, bạn thích bên đó hơn à?”
+“À, cậu thích bên đó hơn à?”
 
 Tôi ghim lại đúng chỗ ấy.
 
-“Hiểu rồi. Vậy qua đó nhé. …Bạn chọn chỗ kín đáo ghê.”
+“Hiểu rồi. Vậy qua đó nhé. …cậu chọn chỗ kín đáo ghê.”
 
 Có lẽ vừa đọc bình luận, cô khẽ bật cười.
 
@@ -189,7 +189,7 @@ Tôi dời mắt đi, chỉnh lại hướng hạ xuống.
 
 Đồng đội chẳng nói câu nào, cô vẫn cứ nói suốt.
 
-“Trận vừa rồi tôi thua ngay pha đụng độ đầu tiên. Nên lần này tôi sẽ thắng pha đầu. Trông cậy vào bạn đấy nhé.”
+“Trận vừa rồi tôi thua ngay pha đụng độ đầu tiên. Nên lần này tôi sẽ thắng pha đầu. Trông cậy vào cậu đấy nhé.”
 
 Cô kể chuyện thua trận bằng cái giọng vừa tiếc vừa vui. Hình như tôi cũng từng nghe giọng ấy trong bản lưu hôm trước.
 
@@ -207,15 +207,15 @@ Trong căn tôi đang lục có một cái ống ngắm tôi không dùng. Tôi 
 
 Tiếng chân đến gần. Cái ống ngắm biến mất khỏi sàn.
 
-“Bạn tốt bụng ghê. …À, có người bình luận là bạn ít nói trông ngầu lắm. Hay quá nhỉ.”
+“cậu tốt bụng ghê. …À, có người bình luận là cậu ít nói trông ngầu lắm. Hay quá nhỉ.”
 
-“À, nhưng cũng có người bảo trông đáng sợ. Rốt cuộc là bên nào đây, bạn?”
+“À, nhưng cũng có người bảo trông đáng sợ. Rốt cuộc là bên nào đây, cậu?”
 
 Giá mà tôi cứ nói được là chẳng bên nào cả.
 
 Tôi lẳng lặng sang căn tiếp theo.
 
-“Ơ, bị lơ rồi. …Không phải lơ nhỉ, bạn ấy chỉ dùng ghim thôi mà. Rồi, tôi hiểu.”
+“Ơ, bị lơ rồi. …Không phải lơ nhỉ, cậu ấy chỉ dùng ghim thôi mà. Rồi, tôi hiểu.”
 
 “Sao cứ như tôi đang tự kiểm điểm một mình ấy nhỉ?”
 
@@ -227,7 +227,7 @@ Tôi mở cửa bước vào căn tiếp theo, vừa hay chạm mặt cô đi v�
 
 Sau tiếng kêu ngắn là một tiếng cười hơi ngượng.
 
-“…À, là bạn. Hết hồn. Bạn cứ im thin thít trong nhà thế này, hơi đáng sợ đấy. …Không, không đáng sợ. Đáng tin cậy mới đúng. Cho tôi đính chính câu vừa rồi.”
+“…À, là cậu. Hết hồn. cậu cứ im thin thít trong nhà thế này, hơi đáng sợ đấy. …Không, không đáng sợ. Đáng tin cậy mới đúng. Cho tôi đính chính câu vừa rồi.”
 
 Chẳng cần nghe tiếp, tôi cũng tưởng tượng được bình luận đang chạy thế nào.
 
@@ -237,7 +237,7 @@ Vừa ra khỏi nhà, cô hỏi:
 
 Tôi đặt ghim lên tòa nhà ấy.
 
-“Hiểu rồi. …Bạn trả lời bằng ghim thế này, nghe cứ như mình đang nói chuyện thật ấy nhỉ.”
+“Hiểu rồi. …cậu trả lời bằng ghim thế này, nghe cứ như mình đang nói chuyện thật ấy nhỉ.”
 
 Giọng cô nghe vui hẳn.
 
@@ -251,23 +251,23 @@ Nhận ra mình đang tìm, tôi thôi.
 
 Chính tôi đã quyết không xác nhận.
 
-“Bạn di chuyển nhanh thật đấy.”
+“cậu di chuyển nhanh thật đấy.”
 
 Cô nói khi tôi đã kiểm tra bên trong tòa nhà và đi ra trước.
 
-“…Ơ, tôi chậm á? Tôi có chậm đâu. Tôi bình thường. Tại bạn ấy nhanh đấy chứ.”
+“…Ơ, tôi chậm á? Tôi có chậm đâu. Tôi bình thường. Tại cậu ấy nhanh đấy chứ.”
 
 Tôi thấy có người chạy trên ngọn đồi phía xa. Vẫn còn cách một đoạn, nhưng đang tiến về phía chúng tôi. Tôi ghim chỗ đó.
 
-“À, tôi không thấy. Cảm ơn bạn.”
+“À, tôi không thấy. Cảm ơn cậu.”
 
 Ngừng một lát, cô nói tiếp:
 
-“Bạn chẳng nói gì mà để ý kỹ thật đấy.”
+“cậu chẳng nói gì mà để ý kỹ thật đấy.”
 
 Tôi không rõ cô đang khen hay trêu.
 
-“Chắc bạn ấy chơi giỏi lắm. Không có căn cứ gì đâu. …Linh cảm thôi. Linh cảm của tôi cũng hay đúng lắm.”
+“Chắc cậu ấy chơi giỏi lắm. Không có căn cứ gì đâu. …Linh cảm thôi. Linh cảm của tôi cũng hay đúng lắm.”
 
 Lần này cô nói với người xem, giọng như thể thấy thú vị vì ghép được với một đồng đội hơi khác thường.
 
@@ -287,7 +287,7 @@ Cô cũng nghe thấy. Nhân vật của cô thoắt cái đã nép xuống sau 
 
 Cứ chờ thế này, hai tên kia sẽ vòng qua góc nhà kho rồi đụng ngay cô ở mặt trước. Một mình cô sẽ phải đối đầu với cả hai.
 
-“Bạn tính sao?”
+“cậu tính sao?”
 
 Mic vẫn tắt.
 

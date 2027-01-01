@@ -9,6 +9,8 @@
 * `[CHAR-002]` Souichi (宗一 / そういち / nibi / ニビ / ソーマ)
 * `[CHAR-003]` Teto (テト)
 * `[CHAR-004]` Tokimiya Tetra (鴇宮テトラ / ときみやテトラ)
+* `[CHAR-005]` Aizawa Naoki (相沢直樹 / あいざわなおき)
+* `[CHAR-006]` Miyashita Nao (宮下奈緒 / みやしたなお)
 
 ### 📌 FACTIONS_ORGS
 * `[FACTION-001]` 『REASTEL』 (REASTEL)
@@ -24,3 +26,5 @@
 * `[ITEM-001]` 『KRA-7』 (KRA-7)
 * `[ITEM-002]` 『VXR-4』 (VXR-4)
 * `[TERM-003]` 『LinkTube』 (LinkTube)
+* `[PLACE-004]` 『REDMESA』 (REDMESA / レッドメサ)
+* `[PLACE-005]` 『FROSTLINE』 (FROSTLINE / フロストライン)
