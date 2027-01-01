@@ -202,11 +202,21 @@ class AIClient:
         temperature: float = 0.2,
         chapter_title: str = "",
         chapter_ep: int = 0,
-        frequency_penalty: Optional[float] = None
+        frequency_penalty: Optional[float] = None,
+        max_retries: int = 5,
+        request_timeout: float = 180.0,
     ) -> str:
         """Gửi prompt tới AI và nhận kết quả văn bản."""
         if self.provider == "gemini_free":
-            return await self._call_gemini_free(system_instruction, user_prompt, temperature, chapter_title, chapter_ep)
+            return await self._call_gemini_free(
+                system_instruction,
+                user_prompt,
+                temperature,
+                chapter_title,
+                chapter_ep,
+                max_retries=max_retries,
+                request_timeout=request_timeout,
+            )
         else:
             return await self._call_llmgate(
                 system_instruction,
@@ -223,7 +233,9 @@ class AIClient:
         user_prompt: str,
         temperature: float,
         chapter_title: str = "",
-        chapter_ep: int = 0
+        chapter_ep: int = 0,
+        max_retries: int = 5,
+        request_timeout: float = 180.0,
     ) -> str:
         gemini_cfg = self.config.get("gemini_free", {})
         api_key = gemini_cfg.get("api_key", "").strip()
@@ -253,9 +265,10 @@ class AIClient:
             }
         }
 
+        retries = max(1, int(max_retries or 1))
         t0 = time.time()
-        async with httpx.AsyncClient(timeout=180.0) as client:
-            for attempt in range(5):
+        async with httpx.AsyncClient(timeout=float(request_timeout or 180.0)) as client:
+            for attempt in range(retries):
                 try:
                     res = await client.post(url, json=payload)
                     if res.status_code == 200:
@@ -277,13 +290,14 @@ class AIClient:
                                 return full_text
                         return ""
                     elif res.status_code in (429, 503):
+                        if attempt >= retries - 1:
+                            raise RuntimeError(f"Lỗi Gemini API ({res.status_code}): {res.text[:240]}")
                         wait_s = 5.0 * (attempt + 1)
-                        if attempt < 4:
-                            await self._emit_retry_log(
-                                f"⚠️ [{model}] Gemini Free trả HTTP {res.status_code} — chờ {int(wait_s)}s rồi thử lại lần {attempt + 2}/5..."
-                            )
+                        await self._emit_retry_log(
+                            f"⚠️ [{model}] Gemini Free trả HTTP {res.status_code} — chờ {int(wait_s)}s rồi thử lại lần {attempt + 2}/{retries}..."
+                        )
                         await asyncio.sleep(wait_s)
-                    elif res.status_code == 400 and "thinkingConfig" in payload.get("generationConfig", {}) and "thinking" in res.text.lower() and attempt < 4:
+                    elif res.status_code == 400 and "thinkingConfig" in payload.get("generationConfig", {}) and "thinking" in res.text.lower() and attempt < retries - 1:
                         payload["generationConfig"].pop("thinkingConfig", None)
                         await self._emit_retry_log(
                             f"⚠️ [{model}] Model không hỗ trợ thinkingConfig — tự gỡ và thử lại..."
@@ -297,13 +311,13 @@ class AIClient:
                     else:
                         raise RuntimeError(f"Lỗi Gemini API ({res.status_code}): {res.text}")
                 except httpx.TimeoutException:
-                    if attempt == 4:
+                    if attempt >= retries - 1:
                         raise
                     await self._emit_retry_log(
-                        f"⚠️ [{model}] Gemini Free hết thời gian chờ (timeout) — thử lại lần {attempt + 2}/5..."
+                        f"⚠️ [{model}] Gemini Free hết thời gian chờ (timeout) — thử lại lần {attempt + 2}/{retries}..."
                     )
                     await asyncio.sleep(3.0)
-        raise RuntimeError("Không nhận được phản hồi từ Gemini API sau 5 lần thử.")
+        raise RuntimeError(f"Không nhận được phản hồi từ Gemini API sau {retries} lần thử.")
 
     async def _call_llmgate(
         self,

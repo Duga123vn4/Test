@@ -52,7 +52,7 @@ def get_file_content(path: Path) -> str:
 
 
 def format_chapter_title(ep_num: int, raw_title: str, stem: str) -> str:
-    """Chuẩn hóa tiêu đề chương đảm bảo luôn có 'Tập {ep_num}: ' và giữ số Hồi của tác giả nếu có."""
+    """Chuẩn hóa tiêu đề chương đảm bảo luôn có 'Tập {ep_num}: ' và giữ số Chương của tác giả nếu có."""
     t = raw_title.strip()
     t = re.sub(r"^#+\s*", "", t).strip()
 
@@ -71,7 +71,7 @@ def format_chapter_title(ep_num: int, raw_title: str, stem: str) -> str:
         if found_ep == ep_num:
             return f"Tập {ep_num}: {sub_title}" if sub_title else f"Tập {ep_num}"
         else:
-            return f"Tập {ep_num}: [Hồi {found_ep}] {sub_title}" if sub_title else f"Tập {ep_num}: [Hồi {found_ep}]"
+            return f"Tập {ep_num}: [Chương {found_ep}] {sub_title}" if sub_title else f"Tập {ep_num}: [Chương {found_ep}]"
 
     m_chuong = re.match(r"^(?:Chương|Hồi)\s+(\d+)[:\s\-\.]*(.*)$", t, re.IGNORECASE)
     if m_chuong:
@@ -80,7 +80,7 @@ def format_chapter_title(ep_num: int, raw_title: str, stem: str) -> str:
         if found_chap == ep_num:
             return f"Tập {ep_num}: {sub_title}" if sub_title else f"Tập {ep_num}"
         else:
-            return f"Tập {ep_num}: [Hồi {found_chap}] {sub_title}" if sub_title else f"Tập {ep_num}: [Hồi {found_chap}]"
+            return f"Tập {ep_num}: [Chương {found_chap}] {sub_title}" if sub_title else f"Tập {ep_num}: [Chương {found_chap}]"
 
     return f"Tập {ep_num}: {t}" if t else f"Tập {ep_num}"
 

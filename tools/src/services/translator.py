@@ -813,7 +813,33 @@ _ENTITY_FIELD_ALIASES = {
     "mo_ta": "mô_tả",
     "tên_gốc": "tên_gốc",
     "ten_goc": "tên_gốc",
+    "tên_gốc_jp": "tên_gốc",
+    "ten_goc_jp": "tên_gốc",
+    "id_game": "tên_gốc",
+    "bí_danh": "bí_danh",
+    "bi_danh": "bí_danh",
+    "biệt_danh": "bí_danh",
+    "biet_danh": "bí_danh",
+    "tên_khác": "bí_danh",
+    "ten_khac": "bí_danh",
+    "alias": "bí_danh",
 }
+
+
+def _merge_delimited_tokens(old_val: str, new_val: str, sep: str = ", ") -> str:
+    """Nối thêm token mới vào chuỗi tên_gốc / bí_danh cũ, khử trùng không phân biệt hoa thường."""
+    tokens: List[str] = []
+    seen: Set[str] = set()
+    for src in (old_val or "", new_val or ""):
+        for part in re.split(r"[,/、;]+", src):
+            tok = part.strip().strip("『』「」").strip()
+            if not tok:
+                continue
+            low = tok.lower()
+            if low not in seen:
+                seen.add(low)
+                tokens.append(tok)
+    return sep.join(tokens)
 
 
 def _normalize_entity_field_key(raw_key: str) -> str:
@@ -895,7 +921,8 @@ def _upsert_card_fields(card_block: str, field_updates: List[Tuple[str, str]]) -
         prefix_low = prefix.lower()
         found_idx = -1
         for i, ln in enumerate(lines):
-            if ln.strip().lower().startswith(prefix_low):
+            ln_low = ln.strip().lower()
+            if ln_low.startswith(prefix_low) or (field_key == "tên_gốc" and ln_low.startswith("- **tên_gốc_jp:**")):
                 found_idx = i
                 break
 
@@ -910,14 +937,23 @@ def _upsert_card_fields(card_block: str, field_updates: List[Tuple[str, str]]) -
                     continue
                 else:
                     final_val = f"{old_val} | {new_val}"
+            elif field_key in ("tên_gốc", "bí_danh"):
+                final_val = _merge_delimited_tokens(old_val, new_val)
+                if not final_val or final_val == old_val:
+                    continue
             else:
                 if old_val == new_val:
                     continue
                 final_val = new_val
-            lines[found_idx] = f"{prefix} {final_val}"
+            existing_prefix = re.match(r'^(-\s*\*\*[^*]+:\*\*)', lines[found_idx].strip())
+            use_prefix = existing_prefix.group(1) if existing_prefix else prefix
+            lines[found_idx] = f"{use_prefix} {final_val}"
             changed = True
         else:
-            lines.append(f"{prefix} {new_val}")
+            ins_val = _merge_delimited_tokens("", new_val) if field_key in ("tên_gốc", "bí_danh") else new_val
+            if not ins_val:
+                continue
+            lines.append(f"{prefix} {ins_val}")
             changed = True
 
     return "\n".join(lines + trailing_sep), changed

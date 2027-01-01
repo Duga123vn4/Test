@@ -2038,7 +2038,9 @@ async def update_glossary_term(request: web.Request) -> web.Response:
             clean_new_name = new_name.strip("『』").strip()
             raw_clean = raw_name.strip() if isinstance(raw_name, str) else ""
             if dest_name == "characters.md":
-                new_header = f"## [{active_tag}] {clean_new_name}"
+                primary_raw = re.split(r'\s*[,/、;]\s*', raw_clean)[0].strip() if raw_clean else ""
+                raw_suffix = f" ({primary_raw})" if primary_raw else ""
+                new_header = f"## [{active_tag}] {clean_new_name}{raw_suffix}"
             else:
                 raw_suffix = f" ({raw_clean})" if raw_clean else ""
                 new_header = f"## [{active_tag}] 『{clean_new_name}』{raw_suffix}"
@@ -2070,7 +2072,7 @@ async def update_glossary_term(request: web.Request) -> web.Response:
 
             std_val = clean_new_name if dest_name == "characters.md" else f"『{clean_new_name}』"
             lines = _upsert_md_field(lines, "tên_chuẩn", std_val)
-            jp_key = "tên_gốc_jp" if (any("**tên_gốc_jp:**" in l.lower() for l in lines[1:]) or not any("**tên_gốc:**" in l.lower() for l in lines[1:])) else "tên_gốc"
+            jp_key = "tên_gốc_jp" if (any("**tên_gốc_jp:**" in l.lower() for l in lines[1:]) and not any("**tên_gốc:**" in l.lower() for l in lines[1:])) else "tên_gốc"
             lines = _upsert_md_field(lines, jp_key, raw_name)
             lines = _upsert_md_field(lines, "tránh_dịch_thành", forbidden)
             if entity_status is not None or updated_at is not None:
@@ -2293,7 +2295,7 @@ async def ai_fill_raw_alert_handler(request: web.Request) -> web.Response:
                     status=400,
                 )
             if prov in ("gemini_free", "llmgate") and mod_id:
-                cfg["ai_provider"] = prov
+                cfg["active_provider"] = prov
                 cfg.setdefault(prov, {})["model"] = mod_id
         elif model_spec:
             if not is_text_generation_model(model_spec):
@@ -2301,10 +2303,12 @@ async def ai_fill_raw_alert_handler(request: web.Request) -> web.Response:
                     {"success": False, "error": f"Model '{model_spec}' không phải model sinh văn bản/JSON. Vui lòng chọn model text khác."},
                     status=400,
                 )
-            prov = cfg.get("ai_provider", "llmgate")
+            prov = cfg.get("active_provider", "llmgate")
             cfg.setdefault(prov, {})["model"] = model_spec
 
         ai_client = AIClient(cfg)
+        if hasattr(ai_client, "log_cb") and ai_client.log_cb is None:
+            ai_client.log_cb = state.log
         sys_prompt = (
             "Bạn là biên tập viên từ điển Light Novel Nhật-Việt. "
             "CHỈ trả về đúng 1 JSON hợp lệ (không thêm giải thích ngoài JSON) theo schema:\n"
@@ -2324,13 +2328,24 @@ async def ai_fill_raw_alert_handler(request: web.Request) -> web.Response:
             f"Ngữ cảnh Bản Dịch (VI):\n{vi_context or '(chưa có)'}"
         )
 
-        reply = await ai_client.generate(
-            sys_prompt,
-            user_prompt,
-            temperature=0.2,
-            chapter_title=f"AI-Fill {suggested_jp}",
-            chapter_ep=int(chapter) if str(chapter).isdigit() else 0,
-        )
+        try:
+            reply = await asyncio.wait_for(
+                ai_client.generate(
+                    sys_prompt,
+                    user_prompt,
+                    temperature=0.2,
+                    chapter_title=f"AI-Fill {suggested_jp}",
+                    chapter_ep=int(chapter) if str(chapter).isdigit() else 0,
+                    max_retries=2,
+                    request_timeout=25.0,
+                ),
+                timeout=35.0,
+            )
+        except asyncio.TimeoutError:
+            return web.json_response(
+                {"success": False, "error": "Model phản hồi quá chậm (>35 giây). Hãy đổi sang model khác trong danh sách (ví dụ model bạn đang dùng ở Cài Đặt) rồi thử lại."},
+                status=504,
+            )
         parsed = parse_complete_json_object(reply, required_keys=("name",))
         if not parsed:
             return web.json_response(

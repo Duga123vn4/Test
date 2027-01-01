@@ -1,5 +1,5 @@
-# 📖 Tôi muốn được đứng cạnh người bạn thân ngày xưa của mình, người hiện đã trở thành một VTuber nổi tiếng, một lần nữa.
-- **Tên thư mục dự án:** `Tôi muốn được đứng cạnh người bạn thân ngày xưa của mình, người hiện đã trở thành một VTuber nổi tiếng, một lần nữa`
+# 📖 Tôi muốn được đứng cạnh người bạn thân ngày xưa của mình một lần nữa, người giờ đây đã trở thành một VTuber nổi tiếng.
+- **Tên thư mục dự án:** `Tôi muốn được đứng cạnh người bạn thân ngày xưa của mình một lần nữa, người giờ đây đã trở thành một VTuber nổi tiếng`
 - **Tác giả:** 瀬名 遼
 - **Thể loại:** Chưa phân loại
 - **Nguồn raw Syosetu:** https://ncode.syosetu.com/n9928na/
@@ -52,4 +52,4 @@ Từng là những người bạn đời tuyệt vời nhất, lần này họ d
 Bối cảnh là FPS, VTuber và cuộc sống đại học, câu chuyện bắt đầu bằng một cuộc hội ngộ.
 
 *Tác phẩm này được đăng trước trên Kakuyomu.
-- **Ngày khởi tạo:** `2027-01-01 21:36:39`
+- **Ngày khởi tạo:** `2027-01-01 23:30:55`

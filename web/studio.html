@@ -5791,6 +5791,9 @@
       document.getElementById('btn-glossary-jump-back').classList.toggle('hidden', glossaryJumpHistory.length === 0 || glossaryModalIsCreate);
       document.getElementById('glossary-seg-wrap').classList.toggle('hidden', glossaryModalIsCreate);
       document.getElementById('glossary-nav-cluster').classList.toggle('hidden', glossaryModalIsCreate);
+      if (!glossaryModalIsCreate || !currentRawRefContext) {
+        document.getElementById('glossary-raw-ref-box')?.classList.add('hidden');
+      }
 
       // Left column
       document.getElementById('glossary-view-name').innerText = item.name || '—';
@@ -5878,6 +5881,8 @@
       const list = filteredGlossaryList.length ? filteredGlossaryList : glossaryData;
       const idx = list.findIndex(t => t.tag === tag && t.file === file);
       if (idx === -1) return;
+      currentRawRefContext = null;
+      document.getElementById('glossary-raw-ref-box')?.classList.add('hidden');
       glossaryModalIdx = idx;
       glossaryModalIsCreate = false;
       glossaryJumpHistory = [];
@@ -6035,6 +6040,8 @@
       glossaryModalIsEdit = false;
       glossaryModalIsCreate = false;
       glossaryDraft = null;
+      currentRawRefContext = null;
+      document.getElementById('glossary-raw-ref-box')?.classList.add('hidden');
       document.getElementById('edit-term-modal').classList.add('hidden');
       renderGlossaryTable(filteredGlossaryList.length ? filteredGlossaryList : glossaryData);
     }
@@ -6306,6 +6313,11 @@
         options.push({ val: '', label: '(Dùng model đang cấu hình)', isFree: false, modelName: '' });
       }
 
+      const activeProv = document.querySelector('input[name="provider"]:checked')?.value || 'gemini_free';
+      const activeKey = activeProv === 'gemini_free'
+        ? (gemCur ? `gemini_free::${gemCur}` : '')
+        : (llmCur ? `llmgate::${llmCur}` : '');
+
       sel.innerHTML = options.map(o => `<option value="${escapeHtml(o.val)}">${escapeHtml(o.label)}</option>`).join('');
       let saved = '';
       try { saved = localStorage.getItem('novelStudioRawAiFillModel') || ''; } catch (e) {}
@@ -6313,7 +6325,11 @@
       if (saved && _isTextGenModel(savedModelPart) && options.some(o => o.val === saved)) {
         sel.value = saved;
       } else {
-        const preferred = options.find(o => o.isFree && /flash/i.test(o.modelName)) || options.find(o => o.isFree) || options[0];
+        const preferred =
+          (activeKey && options.find(o => o.val === activeKey)) ||
+          options.find(o => o.isFree && /flash/i.test(o.modelName)) ||
+          options.find(o => o.isFree) ||
+          options[0];
         if (preferred) {
           sel.value = preferred.val;
           try { localStorage.setItem('novelStudioRawAiFillModel', preferred.val); } catch (e) {}
@@ -6373,6 +6389,7 @@
         if (firstEp) qs.set('chapter', String(firstEp));
         const res = await fetch(`/api/glossary/raw-alerts/context?${qs.toString()}`);
         const ctx = await res.json();
+        if (!glossaryModalIsCreate || !currentRawRefContext || currentRawRefContext.alert_key !== it.alert_key) return;
         if (ctx && ctx.success) {
           currentRawRefContext.chapter = ctx.chapter || firstEp;
           currentRawRefContext.raw_context = ctx.raw_context || it.sample_context || '';
@@ -6405,10 +6422,13 @@
         btn.disabled = true;
         btn.innerHTML = '<span>⏳ Đang điền...</span>';
       }
+      const ctrl = new AbortController();
+      const abortTimer = setTimeout(() => ctrl.abort(), 42000);
       try {
         const res = await fetch('/api/glossary/raw-alerts/ai-fill', {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
+          signal: ctrl.signal,
           body: JSON.stringify({
             suggested_jp: currentRawRefContext.suggested_jp,
             raw_token: currentRawRefContext.raw_token,
@@ -6419,6 +6439,7 @@
             model: modelVal,
           }),
         });
+        clearTimeout(abortTimer);
         const data = await res.json();
         if (!data || !data.success || !data.data) {
           if (errBox) {
@@ -6454,11 +6475,15 @@
         }
         _renderGlossaryModal();
       } catch (e) {
+        clearTimeout(abortTimer);
         if (errBox) {
-          errBox.innerText = `Lỗi kết nối AI: ${e.message}`;
+          errBox.innerText = e.name === 'AbortError'
+            ? 'Hết thời gian chờ (42s). Hãy đổi sang model khác (ví dụ model đang dùng ở Cài Đặt) rồi thử lại.'
+            : `Lỗi kết nối AI: ${e.message}`;
           errBox.classList.remove('hidden');
         }
       } finally {
+        clearTimeout(abortTimer);
         if (btn) {
           btn.disabled = false;
           btn.innerHTML = '<span>✨ AI điền nhanh</span>';
