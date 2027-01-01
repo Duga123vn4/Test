@@ -1,0 +1,17 @@
+{
+  "active_provider": "gemini_free",
+  "glossary_mode": "smart_filter",
+  "ui_theme": "dark",
+  "gemini_free": {
+    "api_key": "",
+    "model": "gemini-3.5-flash"
+  },
+  "llmgate": {
+    "api_key": "",
+    "base_url": "https://llmgate.app/v1",
+    "model": "gemini-3.7-flash",
+    "reasoning_effort": "default"
+  },
+  "gateway_profiles": [],
+  "discord_webhook_url": ""
+}
