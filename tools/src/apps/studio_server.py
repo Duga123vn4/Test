@@ -3544,6 +3544,44 @@ def _get_git_status_blocking(workspace_dir: Path = WORKSPACE_DIR) -> Dict[str, A
     }
 
 
+def _is_git_excluded_staged_path(rel_path: str) -> bool:
+    """Kiểm tra đường dẫn không bao giờ được phép commit khi Sync/Setup Git."""
+    norm = str(rel_path or "").replace("\\", "/").strip().lstrip("./")
+    low = norm.lower()
+    if not low:
+        return False
+    if low == "web/api_usage_log.json":
+        return True
+    if low.endswith("ai_config.json") or low == "config.json" or low.endswith("/config.json"):
+        return True
+    if low.startswith(("scratch/", ".venv/", "venv/", "__pycache__/")):
+        return True
+    if low.endswith((".tmp", ".bak", ".log", ".lock")):
+        return True
+    return False
+
+
+def _unstage_excluded_paths(run_git_fn) -> List[str]:
+    """Gỡ khỏi staging mọi file tạm/log/API key mà không dùng :(exclude) gây xung đột .gitignore."""
+    staged_res = run_git_fn(["diff", "--cached", "--name-only"])
+    bad_paths = [
+        ln.strip() for ln in (staged_res.stdout or "").splitlines()
+        if _is_git_excluded_staged_path(ln)
+    ]
+    if not bad_paths:
+        return []
+    has_head = (run_git_fn(["rev-parse", "--verify", "HEAD"]).returncode == 0)
+    if has_head:
+        run_git_fn(["reset", "-q", "--"] + bad_paths)
+    else:
+        run_git_fn(["rm", "--cached", "--ignore-unmatch", "-q", "--"] + bad_paths)
+    # Đảm bảo tuyệt đối file chứa API Key không nằm trong index
+    secret_paths = [p for p in bad_paths if p.lower().endswith("ai_config.json")]
+    if secret_paths:
+        run_git_fn(["rm", "--cached", "--ignore-unmatch", "-q", "--"] + secret_paths)
+    return bad_paths
+
+
 def _setup_git_remote_blocking(
     workspace_dir: Path,
     repo_url: str,
@@ -3630,19 +3668,19 @@ def _setup_git_remote_blocking(
     except Exception:
         pass
 
-    # 6. Stage an toàn (đã được .gitignore bảo vệ) + chặn dự phòng nếu ai_config.json từng bị track
+    # 6. Stage an toàn (đã được .gitignore bảo vệ) + lọc gỡ file tạm/log/API Key không gây lỗi .gitignore
     r_add = _run_git(["add", "--all", "--", "."], timeout=60)
     if r_add.returncode != 0:
         return {"success": False, "status": 500, "error": r_add.stderr or r_add.stdout or "Lỗi git add"}
 
-    _run_git(["rm", "--cached", "--ignore-unmatch", "-q", "tools/ai_config.json", "ai_config.json"])
+    _unstage_excluded_paths(_run_git)
     staged_chk = _run_git(["diff", "--cached", "--name-only"])
     leaked_cfgs = [
         ln.strip() for ln in (staged_chk.stdout or "").splitlines()
         if ln.strip().lower().endswith("ai_config.json")
     ]
     if leaked_cfgs:
-        _run_git(["reset", "-q", "--"] + leaked_cfgs)
+        _run_git(["rm", "--cached", "--ignore-unmatch", "-q", "--"] + leaked_cfgs)
         return {
             "success": False,
             "status": 400,
@@ -3740,51 +3778,50 @@ def _run_git_sync_blocking() -> Dict[str, Any]:
 
     branch = _read_current_git_branch_fast(WORKSPACE_DIR)
 
-    add_cmd = [
-        "git", "add", "--all", "--", ".",
-        ":(exclude)scratch",
-        ":(exclude)*.tmp",
-        ":(exclude)*.bak",
-        ":(exclude)*.log",
-        ":(exclude)web/api_usage_log.json",
-    ]
-    add_res = subprocess.run(add_cmd, cwd=str(WORKSPACE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    def _run_git(args: List[str], timeout: Optional[int] = None) -> subprocess.CompletedProcess:
+        kw: Dict[str, Any] = {
+            "cwd": str(WORKSPACE_DIR),
+            "capture_output": True,
+            "text": True,
+            "encoding": "utf-8",
+            "errors": "replace",
+        }
+        if timeout is not None:
+            kw["timeout"] = timeout
+        return subprocess.run(["git"] + args, **kw)
+
+    # Dùng `git add --all -- .` + gỡ chọn lọc sau stage để tránh lỗi Git báo
+    # "The following paths are ignored by one of your .gitignore files" khi dùng :(exclude)
+    add_res = _run_git(["add", "--all", "--", "."])
     if add_res.returncode != 0:
         return {"success": False, "status": 500, "error": add_res.stderr or add_res.stdout or "Lỗi git add"}
 
-    subprocess.run(["git", "rm", "--cached", "--ignore-unmatch", "-q", "tools/ai_config.json", "ai_config.json"], cwd=str(WORKSPACE_DIR), capture_output=True)
+    _unstage_excluded_paths(_run_git)
 
-    diff_chk = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(WORKSPACE_DIR), capture_output=True)
+    diff_chk = _run_git(["diff", "--cached", "--quiet"])
     committed = False
     if diff_chk.returncode != 0:
         now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        c_res = subprocess.run(
-            ["git", "commit", "-m", f"Novel Studio: Cập nhật chương mới & Web [{now_str}]"],
-            cwd=str(WORKSPACE_DIR),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
+        c_res = _run_git(["commit", "-m", f"Novel Studio: Cập nhật chương mới & Web [{now_str}]"])
         if c_res.returncode != 0:
             return {"success": False, "status": 500, "error": c_res.stderr or c_res.stdout or "Lỗi git commit"}
         committed = True
 
-    push_res = subprocess.run(["git", "push", "origin", branch], cwd=str(WORKSPACE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    push_res = _run_git(["push", "origin", branch], timeout=120)
     if push_res.returncode == 0:
         msg = "Đã commit và đẩy thành công lên GitHub!" if committed else "Không có thay đổi mới để commit; đã đồng bộ nhánh với GitHub."
         return {"success": True, "committed": committed, "message": msg, "output": push_res.stdout}
 
-    pull_res = subprocess.run(["git", "pull", "--rebase", "origin", branch], cwd=str(WORKSPACE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=90)
+    pull_res = _run_git(["pull", "--rebase", "origin", branch], timeout=90)
     if pull_res.returncode != 0:
-        subprocess.run(["git", "rebase", "--abort"], cwd=str(WORKSPACE_DIR), capture_output=True)
+        _run_git(["rebase", "--abort"])
         return {
             "success": False,
             "status": 409,
             "error": f"Xung đột hoặc lỗi khi pull --rebase (đã tự hủy rebase an toàn): {pull_res.stderr or pull_res.stdout}",
         }
 
-    push_res2 = subprocess.run(["git", "push", "origin", branch], cwd=str(WORKSPACE_DIR), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    push_res2 = _run_git(["push", "origin", branch], timeout=120)
     if push_res2.returncode == 0:
         msg = "Đã rebase và đẩy thành công lên GitHub!" if committed else "Không có thay đổi mới; đã rebase và đồng bộ GitHub."
         return {"success": True, "committed": committed, "message": msg, "output": push_res2.stdout}
