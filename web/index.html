@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Light Novel Web Reader & Audio TTS</title>
-    <script src="chapters.js?v=1798808208"></script>
+    <script src="chapters.js?v=1798817375"></script>
     <meta name="theme-color" content="#1e1b4b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -4795,8 +4795,8 @@ ${characters ? `### 👥 DANH BẠ NHÂN VẬT & XƯNG HÔ CHUẨN:\n${character
                 let webLoreChatHistory = [];
 
         function escapeHtml(text) {
-            if (!text) return '';
-            return text
+            if (text === null || text === undefined) return '';
+            return String(text)
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
